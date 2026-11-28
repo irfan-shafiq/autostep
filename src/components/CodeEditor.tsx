@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { EditorView, basicSetup } from 'codemirror'
+import { epsAutocorrect } from '../editor/epsAutocorrect'
 
 interface Props {
   initialValue: string
@@ -24,6 +25,7 @@ export function CodeEditor({ initialValue, onChange }: Props) {
       parent: host.current,
       extensions: [
         basicSetup,
+        epsAutocorrect,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChangeRef.current(update.state.doc.toString())
         }),
