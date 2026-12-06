@@ -95,3 +95,15 @@ code,
 .hint p { margin: 0; line-height: 1.5; }
 .hint-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
 .tag { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #fef0c7; color: #7a2e0e; }
+
+.subset-exercise { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 800px) { .subset-exercise { grid-template-columns: 1fr; } }
+.subset-answer, .subset-diagram { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.subset-diagram h3 { margin: 0; font-size: 15px; }
+.subset-diagram .diagram { height: 360px; }
+.exercise-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.exercise-actions button { height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #3451b2; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.subset-exercise button.secondary { height: 40px; padding: 0 18px; border-radius: 8px; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; font: inherit; cursor: pointer; align-self: flex-start; }
+.line-checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.line-ok { color: #067647; }
+.line-bad { color: #b42318; }

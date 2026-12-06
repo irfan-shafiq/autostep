@@ -10,7 +10,8 @@ export function Diagram({ automaton }: { automaton: Automaton }) {
 
   return (
     <div className="diagram">
-      <ReactFlow nodes={nodes} edges={edges} fitView>
+      {/* key: re-fit the view whenever states are added or removed */}
+      <ReactFlow key={nodes.length} nodes={nodes} edges={edges} fitView>
         <Background variant={BackgroundVariant.Dots} gap={24} />
         <Controls showInteractive={false} />
       </ReactFlow>

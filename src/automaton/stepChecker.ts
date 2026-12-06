@@ -40,7 +40,7 @@ export function checkSubsetAnswer(nfa: Automaton, answer: string): LineCheck[] {
     if (t === undefined) {
       const s = parsed.automaton.states[0]
       const set = normaliseSet(s.id)
-      const row = rows.find((r) => r.set === from)
+      const row = rows.find((r) => r.set === set)
       if (!row) { results.push({ line, correct: false, message: `${set} isn't a state of this DFA` }); return }
       if (!!s.start !== row.start) { results.push({ line, correct: false, message: row.start ? `${set} should be the start state` : `${set} is not the start state` }); return }
       if (!!s.accept !== row.accept) { results.push({ line, correct: false, message: row.accept ? `${set} should be accepting` : `${set} should not be accepting` }); return }

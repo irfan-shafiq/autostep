@@ -6,6 +6,7 @@ import { parse } from './automaton/parser'
 import { ClosureExercise } from './components/ClosureExercise'
 import { CodeEditor } from './components/CodeEditor'
 import { Diagram } from './components/Diagram'
+import { SubsetExercise } from './components/SubsetExercise'
 
 export default function App() {
   const [source, setSource] = useState(lectureNfaSource)
@@ -51,6 +52,11 @@ export default function App() {
         <section className="panel exercise-panel">
           <h2>Exercise: ε-closure</h2>
           <ClosureExercise automaton={automaton} />
+        </section>
+
+        <section className="panel exercise-panel">
+          <h2>Exercise: subset construction (NFA → DFA)</h2>
+          <SubsetExercise nfa={automaton} />
         </section>
       </main>
     </div>
