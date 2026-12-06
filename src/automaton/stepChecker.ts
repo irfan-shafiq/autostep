@@ -52,7 +52,7 @@ export function checkSubsetAnswer(nfa: Automaton, answer: string): LineCheck[] {
     const from = normaliseSet(t.from)
     const to = normaliseSet(t.to)
 
-    const row = rows.find((r) => r.from === from)
+    const row = rows.find((r) => r.set === from)
     if (!row) { results.push({ line, correct: false, message: `${from} isn't a state of this DFA` }); return }
     if (!(t.symbol in row.next)) { results.push({ line, correct: false, message: `"${t.symbol}" isn't in the alphabet` }); return }
 
