@@ -7,18 +7,25 @@ import { hintsForLine, type LineHints } from '../automaton/subsetHints'
 import { CodeEditor } from './CodeEditor'
 import { Diagram } from './Diagram'
 
-const STARTER = `# Convert the NFA above into a DFA.
-# One line per state or transition, for example:
-#   state {1,2} start
-#   {1,2} -a-> {3}
-
+const STARTER = `# Convert the NFA above into a DFA. Each DFA state is a set of NFA states.
+#
+# States:       state {SET} [start] [accept]
+#               state {1,3} start
+#               state {2,5} accept
+#
+# Transitions:  {SET} -SYMBOL-> {SET}
+#               {1,3} -a-> {2,5}
+#               {6} -b-> {}         ({} is the empty set)
 `
 
-const HINT_TITLES = ['Hint 1 · Nudge', 'Hint 2 · What went wrong', 'Hint 3 · Answer']
+const HINT_TITLES = ['Nudge', 'What went wrong', 'Answer']
+const HINT_BUTTONS = ['Show hint', 'Show more hint', 'Show answer']
 
 const MISCONCEPTION_LABELS: Record<string, string> = {
   'forgot-closure-after-move': 'forgot the ε-closure after a move',
   'forgot-closure-at-start': 'forgot the ε-closure of the start state',
+  'from-set-not-closed': "used a set that isn't ε-closed as a DFA state",
+  'unreachable-set': 'used a set the DFA never reaches',
   'accepting-rule': 'which DFA states are accepting',
   'missing-states': 'missing states',
   'extra-states': 'extra states',
@@ -31,7 +38,7 @@ const MISCONCEPTION_LABELS: Record<string, string> = {
 export function SubsetExercise({ nfa }: { nfa: Automaton }) {
   const [answer, setAnswer] = useState(STARTER)
   const [checks, setChecks] = useState<LineCheck[] | null>(null)
-  const [hintLevel, setHintLevel] = useState(1)
+  const [hintLevel, setHintLevel] = useState(0)
 
   const answerDfa = useMemo(() => parse(answer).automaton, [answer])
   const totalTransitions = useMemo(
@@ -48,7 +55,7 @@ export function SubsetExercise({ nfa }: { nfa: Automaton }) {
 
   const check = () => {
     setChecks(checkSubsetAnswer(nfa, answer))
-    setHintLevel(1)
+    setHintLevel(0)
   }
 
   return (
@@ -63,7 +70,7 @@ export function SubsetExercise({ nfa }: { nfa: Automaton }) {
         />
         <div className="exercise-actions">
           <button type="button" onClick={check}>
-            Check my answer
+            Check
           </button>
           {checks && (
             <span className="muted">
@@ -74,14 +81,15 @@ export function SubsetExercise({ nfa }: { nfa: Automaton }) {
 
         {checks && checks.length === 0 && <p className="muted">Write some lines first.</p>}
 
-        {checks && checks.length > 0 && (
+        {firstWrong && (
           <ul className="line-checks">
-            {checks.map((c) => (
-              <li key={c.line} className={c.correct ? 'line-ok' : 'line-bad'}>
-                <span aria-hidden="true">{c.correct ? '✓' : '✗'}</span> Line {c.line}
-                {c.correct ? '' : `: ${c.message ?? 'not correct'}`}
-              </li>
-            ))}
+            {checks
+              ?.filter((c) => !c.correct)
+              .map((c) => (
+                <li key={c.line} className="line-bad">
+                  Line {c.line}: {c.message ?? 'not correct'}
+                </li>
+              ))}
           </ul>
         )}
 
@@ -91,7 +99,7 @@ export function SubsetExercise({ nfa }: { nfa: Automaton }) {
 
         {firstWrong && hints && (
           <div className="feedback" aria-live="polite">
-            <p className="feedback-title">Line {firstWrong.line} needs fixing.</p>
+            <p className="feedback-title">Hint for line {firstWrong.line}</p>
             {hints.hints.slice(0, hintLevel).map((hint, i) => (
               <div key={i} className="hint">
                 <p className="hint-title">{HINT_TITLES[i]}</p>
@@ -103,7 +111,7 @@ export function SubsetExercise({ nfa }: { nfa: Automaton }) {
             ))}
             {hintLevel < 3 && (
               <button type="button" className="secondary" onClick={() => setHintLevel(hintLevel + 1)}>
-                {hintLevel === 1 ? 'Show hint 2: what went wrong' : 'Show hint 3: the answer'}
+                {HINT_BUTTONS[hintLevel]}
               </button>
             )}
           </div>
@@ -111,7 +119,7 @@ export function SubsetExercise({ nfa }: { nfa: Automaton }) {
       </div>
 
       <div className="subset-diagram">
-        <h3>Your DFA, drawn live</h3>
+        <h3>Your DFA</h3>
         <Diagram automaton={answerDfa} />
       </div>
     </div>

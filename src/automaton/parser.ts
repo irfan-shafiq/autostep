@@ -10,6 +10,9 @@ export interface ParseResult {
   errors: ParseError[]
 }
 
+/** A position like 0,0 or 2.5,-1 (spaces round the comma are removed before this check). */
+const POSITION = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/
+
 export function parse(source: string): ParseResult {
   const states: State[] = []
   const transitions: Transition[] = []
@@ -36,7 +39,11 @@ export function parse(source: string): ParseResult {
       for (let i = 2; i < words.length; i++) {
         const word = words[i]
 
-        if (word === 'at') {
+        if (POSITION.test(word)) {
+          const [xText, yText] = word.split(',')
+          state.x = Number(xText)
+          state.y = Number(yText)
+        } else if (word === 'at') {
           const position = words[i + 1]
           if (position === undefined) {
             problem = 'Expected a position after "at", e.g. "at 1,2"'

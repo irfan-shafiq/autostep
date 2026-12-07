@@ -2,7 +2,7 @@ import { epsilonClosure, formatSet } from './epsilonClosure'
 import { EPSILON, acceptStates, startState, type Automaton } from './model'
 import { parse } from './parser'
 import { normaliseSet } from './stepChecker'
-import { move } from './subsetConstruction'
+import { move, subsetConstruction } from './subsetConstruction'
 
 /**
  * Diagnosis + 3-level hints for ONE wrong line of a subset construction answer.
@@ -12,6 +12,8 @@ import { move } from './subsetConstruction'
 export type SubsetMisconception =
   | 'forgot-closure-after-move' // wrote move(S, x) instead of ε-closure(move(S, x))
   | 'forgot-closure-at-start' // start state written as {start} instead of ε-closure(start)
+  | 'from-set-not-closed' // used {4} as a DFA state when the real state is its ε-closure {4,6}
+  | 'unreachable-set' // used a set that the DFA never reaches from its start state
   | 'accepting-rule' // a DFA state is accepting iff it contains an accepting NFA state
   | 'missing-states'
   | 'extra-states'
@@ -74,6 +76,34 @@ export function hintsForLine(nfa: Automaton, lineText: string): LineHints {
 
   // ----- transition lines -----
   const from = normaliseSet(t.from)
+  const rows = subsetConstruction(nfa)
+
+  // The left-hand set must be a state of the DFA. If it isn't, fix that before anything else.
+  if (!rows.some((r) => r.set === from)) {
+    const closed = formatSet(epsilonClosure(nfa, setOf(from)))
+    const row = rows.find((r) => r.set === closed)
+    if (row && closed !== from) {
+      const added = [...setOf(closed)].filter((q) => !setOf(from).has(q))
+      return {
+        misconception: 'from-set-not-closed',
+        hints: [
+          `Is ${from} really one of your DFA's states? Think about how each DFA state is built.`,
+          `Every DFA state is an ε-closure, so ${from} can't be one: from ${from} you can also reach ${added.join(', ')} by ε-moves. The state you mean is ${closed}.`,
+          `${closed} -${t.symbol}-> ${row.next[t.symbol] ?? '{}'}`,
+        ],
+      }
+    }
+    const startSet = rows[0]?.set ?? '{}'
+    return {
+      misconception: 'unreachable-set',
+      hints: [
+        `Which sets has your DFA actually reached so far? Start from ${startSet} and follow your own transitions.`,
+        `${from} is never reached from the start state ${startSet}, so it isn't a state of this DFA. Only add transitions for sets that appear on the right of an arrow (or the start set).`,
+        `Delete this line, then add the transitions for the sets you have reached.`,
+      ],
+    }
+  }
+
   const written = normaliseSet(t.to)
   const fromSet = setOf(from)
   const moved = move(nfa, fromSet, t.symbol)

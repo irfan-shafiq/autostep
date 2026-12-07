@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react'
-import { epsilonClosure, formatSet } from './automaton/epsilonClosure'
 import { lectureNfaSource } from './automaton/examples'
-import { startState } from './automaton/model'
 import { parse } from './automaton/parser'
 import { ClosureExercise } from './components/ClosureExercise'
 import { CodeEditor } from './components/CodeEditor'
@@ -14,9 +12,6 @@ export default function App() {
   const result = useMemo(() => parse(source), [source])
   const automaton = result.automaton
 
-  const start = startState(automaton)
-  const startClosure = start ? formatSet(epsilonClosure(automaton, [start])) : null
-
   return (
     <div className="app">
       <header className="top-bar">
@@ -28,9 +23,7 @@ export default function App() {
         <section className="panel">
           <h2>Code</h2>
           <CodeEditor initialValue={lectureNfaSource} onChange={setSource} />
-          {result.errors.length === 0 ? (
-            <p className="ok">No errors</p>
-          ) : (
+          {result.errors.length > 0 && (
             <ul className="errors">
               {result.errors.map((e) => (
                 <li key={e.line}>
@@ -44,9 +37,6 @@ export default function App() {
         <section className="panel">
           <h2>Diagram</h2>
           <Diagram automaton={automaton} />
-          <p className="muted">
-            ε-closure of the start state: <code>{startClosure ?? 'no start state'}</code>
-          </p>
         </section>
 
         <section className="panel exercise-panel">

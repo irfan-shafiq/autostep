@@ -30,4 +30,23 @@ describe('hintsForLine (subset construction)', () => {
   it('always gives three hints', () => {
     expect(hintsForLine(lectureNfa, '{1,3} -a-> {6}').hints).toHaveLength(3)
   })
+
+  it('spots a from-set that is not ε-closed: {4} should be {4,6}', () => {
+    const h = hintsForLine(lectureNfa, '{4} -b-> {3}')
+    expect(h.misconception).toBe('from-set-not-closed')
+    expect(h.hints[1]).toContain('{4,6}')
+    expect(h.hints[2]).toBe('{4,6} -b-> {3}')
+  })
+
+  it('never gives the student their own wrong line back as the answer', () => {
+    for (const line of ['{4} -b-> {3}', '{2} -a-> {}', '{1} -a-> {2,5}']) {
+      expect(hintsForLine(lectureNfa, line).hints[2]).not.toBe(line)
+    }
+  })
+
+  it('spots a from-set the DFA never reaches', () => {
+    const h = hintsForLine(lectureNfa, '{2,4} -a-> {}')
+    expect(h.misconception).toBe('unreachable-set')
+    expect(h.hints[1]).toContain('{1,3}')
+  })
 })

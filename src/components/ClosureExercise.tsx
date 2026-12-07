@@ -7,7 +7,8 @@ import {
 } from '../automaton/closureExercise'
 import type { Automaton } from '../automaton/model'
 
-const HINT_TITLES = ['Hint 1 · Nudge', 'Hint 2 · What went wrong', 'Hint 3 · Answer']
+const HINT_TITLES = ['Nudge', 'What went wrong', 'Answer']
+const HINT_BUTTONS = ['Show hint', 'Show more hint', 'Show answer']
 
 const MISCONCEPTION_LABELS: Record<string, string> = {
   'forgot-itself': 'left out the starting state',
@@ -26,7 +27,7 @@ export function ClosureExercise({ automaton }: { automaton: Automaton }) {
   const [answer, setAnswer] = useState('')
   const [feedback, setFeedback] = useState<ClosureFeedback | null>(null)
   const [formatError, setFormatError] = useState('')
-  const [hintLevel, setHintLevel] = useState(1)
+  const [hintLevel, setHintLevel] = useState(0)
 
   const stateIds = automaton.states.map((s) => s.id)
   const from = chosen && stateIds.includes(chosen) ? chosen : defaultQuestionState(automaton)
@@ -44,7 +45,7 @@ export function ClosureExercise({ automaton }: { automaton: Automaton }) {
     }
     setFormatError('')
     setFeedback(checkClosure(automaton, from, parsed.states))
-    setHintLevel(1)
+    setHintLevel(0)
   }
 
   const reset = () => {
@@ -110,7 +111,7 @@ export function ClosureExercise({ automaton }: { automaton: Automaton }) {
           ))}
           {hintLevel < 3 && (
             <button type="button" className="secondary" onClick={() => setHintLevel(hintLevel + 1)}>
-              {hintLevel === 1 ? 'Show hint 2: what went wrong' : 'Show hint 3: the answer'}
+              {HINT_BUTTONS[hintLevel]}
             </button>
           )}
         </div>
